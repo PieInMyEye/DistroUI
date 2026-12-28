@@ -1,0 +1,577 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* The app switches theme with `document.documentElement.dataset.theme`
+   (persisted as 'ed-theme'), so the dark variant keys off that attribute
+   rather than the shadcn `.dark` class. Density is the same story:
+   'compact' tightens tables through the `dense:` variant. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant dense (&:where([data-density="compact"] *));
+
+/*
+ * Web workspace tokens: the Apple-system palette.
+ *
+ * One accent only — Action Blue on light surfaces, Sky Link Blue on dark
+ * ones. Everything "clickable" is that blue; urgency keeps its own colour
+ * (red = stale age, green = approved, amber = local-only) and storage
+ * destinations stay neutral, as before.
+ *
+ * Depth comes from surface colour (white card on parchment canvas,
+ * parchment on white) and hairlines — not from shadows. The one soft
+ * shadow in the system belongs to overlays that genuinely float (menus,
+ * dialogs, toasts), plus the product imagery itself.
+ */
+:root {
+  /* Surfaces: parchment canvas, white cards, pearl utility fills. */
+  --background: #f5f5f7;
+  --foreground: #1d1d1f;
+  --card: #ffffff;
+  --card-foreground: #1d1d1f;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+
+  /* The single brand accent. */
+  --primary: #0066cc;
+  --primary-foreground: #ffffff;
+
+  --secondary: #fafafc;
+  --secondary-foreground: #1d1d1f;
+  --muted: #f5f5f7;
+  --muted-foreground: #6e6e73;
+  --accent: #f0f6fd;
+  --accent-foreground: #0058b0;
+
+  --destructive: #b42318;
+  --destructive-foreground: #ffffff;
+  --border: #e0e0e0;
+  --input: #d2d2d7;
+  --ring: #0071e3;
+  --radius: 8px;
+
+  /* Row padding for data tables; the compact density below tightens it.
+     Rows have no fixed height — they grow with wrapped content, so the
+     table reflows at any browser zoom instead of clipping. */
+  --row-py: 0.5625rem;
+
+  /* Legacy semantic tokens (pill/badge/chart call sites read these). */
+  --header-bg: #f5f5f7;
+  --ink: #1d1d1f;
+  --text-secondary: #424245;
+  --muted-old: #6e6e73;
+  --faint: #6e6e73;
+  --accent-blue: #0066cc;
+  --accent-green: #0a7d4f;
+  --accent-amber: #8a5a00;
+  --accent-red: #b42318;
+  --primary-hover: #0071e3;
+  --primary-active: #0055b3;
+  --primary-focus: #0071e3;
+  --divider-soft: #f0f0f0;
+  --link-blue-bg: #eef4fb;
+  --link-green-bg: #eaf6f0;
+  --folder-amber-bg: #fdf7ea;
+  --select-bg: #eef4fb;
+  --zebra: #fbfbfd;
+  --bar-bg: #f0f0f2;
+  --danger-bg: #fdeeec;
+  --chip-bg: #f0f0f2;
+  --row-border: #f0f0f0;
+  --sidebar-bg: #f2f2f4;
+  /* The one true black in the system: the global nav bar. */
+  --nav-bg: #000000;
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --focus-ring: #0071e3;
+  --selection: #cfe3fb;
+  --success-bg: #eaf6f0;
+  --warning-bg: #fdf7ea;
+  --pill-blue-border: #b9d7f5;
+  --pill-red-border: #efc0bb;
+  --pill-green-border: #a9d8c8;
+  --pill-amber-border: #e7cf9e;
+  --ext-pdf-border: #efc5c0;
+  --ext-dwg-border: #d5c8ed;
+  --ext-xls-border: #b9ddcd;
+  --ext-doc-border: #bfd2ee;
+  --ext-img-border: #b9dfda;
+  --ext-zip-border: #ead3a8;
+  --ext-pdf-bg: #fdecec;
+  --ext-pdf-text: #b42318;
+  --ext-dwg-bg: #f3eafd;
+  --ext-dwg-text: #6d28d9;
+  --ext-xls-bg: #e7f6ec;
+  --ext-xls-text: #137333;
+  --ext-doc-bg: #e8f0fe;
+  --ext-doc-text: #1a56db;
+  --ext-zip-bg: #fdf3e3;
+  --ext-zip-text: #b45309;
+  --ext-img-bg: #e6f7f5;
+  --ext-img-text: #0f766e;
+
+  /* Elevation: a hairline ring for cards, a soft lift for overlays. */
+  --elev-card: 0 0 0 1px rgba(0, 0, 0, 0.04);
+  --elev-raised: 0 12px 32px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="dark"] {
+  /* Night mode inverts the surface ladder; the accent brightens to the
+     Sky Link Blue so links stay legible against near-black tiles. */
+  --background: #000000;
+  --foreground: #f5f5f7;
+  --card: #1d1d1f;
+  --card-foreground: #f5f5f7;
+  --popover: #1d1d1f;
+  --popover-foreground: #f5f5f7;
+  --primary: #2997ff;
+  /* Bright blue needs a dark label in night mode; white fails contrast. */
+  --primary-foreground: #001b33;
+  --secondary: #2a2a2c;
+  --secondary-foreground: #f5f5f7;
+  --muted: #1d1d1f;
+  --muted-foreground: #a1a1a6;
+  --accent: #0f2a44;
+  --accent-foreground: #7cb8ff;
+  --border: #2a2a2c;
+  --input: #38383a;
+  --ring: #2997ff;
+
+  --header-bg: #232325;
+  --ink: #f5f5f7;
+  --text-secondary: #d2d2d7;
+  --muted-old: #a1a1a6;
+  --faint: #a1a1a6;
+  --accent-blue: #2997ff;
+  --accent-green: #6fdcb1;
+  --accent-amber: #f2c76e;
+  --accent-red: #ff8a80;
+  --primary-hover: #47a6ff;
+  --primary-active: #1b84e8;
+  --primary-focus: #2997ff;
+  --divider-soft: #2a2a2c;
+  --link-blue-bg: #0f2a44;
+  --link-green-bg: #122a24;
+  --folder-amber-bg: #2c2517;
+  --select-bg: #0f2a44;
+  --zebra: #161617;
+  --bar-bg: #2a2a2c;
+  --danger-bg: #2f1a1a;
+  --chip-bg: #2a2a2c;
+  --row-border: #26262a;
+  --sidebar-bg: #111112;
+  --nav-bg: #161617;
+  --shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --focus-ring: #2997ff;
+  --selection: #1f4b7a;
+  --success-bg: #122a24;
+  --warning-bg: #2c2517;
+  --pill-blue-border: #1f4b7a;
+  --pill-red-border: #5c2a28;
+  --pill-green-border: #245c4c;
+  --pill-amber-border: #5a4a2a;
+  --ext-pdf-border: #5c2a28;
+  --ext-dwg-border: #49365f;
+  --ext-xls-border: #245c4c;
+  --ext-doc-border: #294a70;
+  --ext-img-border: #24554f;
+  --ext-zip-border: #5a4a2a;
+  --ext-pdf-bg: #3a1d1d;
+  --ext-pdf-text: #ff9b92;
+  --ext-dwg-bg: #2b2138;
+  --ext-dwg-text: #d2b5ff;
+  --ext-xls-bg: #16352a;
+  --ext-xls-text: #8be0b5;
+  --ext-doc-bg: #172b45;
+  --ext-doc-text: #9cc5ff;
+  --ext-zip-bg: #352b18;
+  --ext-zip-text: #f2c76e;
+  --ext-img-bg: #15332f;
+  --ext-img-text: #8bd8ce;
+
+  --elev-card: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --elev-raised: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Semantic surfaces shared with the desktop palette. */
+  --color-header: var(--header-bg);
+  --color-row-border: var(--row-border);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-active: var(--primary-active);
+  --color-primary-focus: var(--primary-focus);
+  --color-divider-soft: var(--divider-soft);
+  --color-nav: var(--nav-bg);
+  --color-ink: var(--ink);
+  --color-faint: var(--faint);
+  --color-zebra: var(--zebra);
+  --color-bar: var(--bar-bg);
+  --color-chip: var(--chip-bg);
+  --color-danger-bg: var(--danger-bg);
+  --color-success-bg: var(--success-bg);
+  --color-warning-bg: var(--warning-bg);
+  --color-link-blue: var(--link-blue-bg);
+  --color-link-green: var(--link-green-bg);
+  --color-folder-amber: var(--folder-amber-bg);
+  --color-sidebar: var(--sidebar-bg);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-green: var(--accent-green);
+  --color-accent-amber: var(--accent-amber);
+  --color-accent-red: var(--accent-red);
+
+  /* SF Pro when the platform has it, Inter/IBM Plex as the open stand-ins. */
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+    "SF Pro Display", "Segoe UI Variable Text", "Segoe UI", Inter,
+    "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI Variable Display", "Segoe UI", system-ui, Inter,
+    "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+
+  /* 8 / 11 / 18 / pill — Apple's radius grammar, nothing in between. */
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 18px;
+  --radius-xl: 18px;
+  --radius-2xl: 22px;
+
+  --shadow-pop: var(--shadow);
+  --shadow-card: var(--elev-card);
+  --shadow-raised: var(--elev-raised);
+}
+
+/*
+ * One restrained entrance for the search-led pages. The reduced-motion
+ * block below settles it instantly while keeping functional spinners.
+ */
+@keyframes magic-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ls-pulse {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes lp-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility magic-rise {
+  animation: magic-rise 0.45s ease backwards;
+}
+
+/*
+ * Toasts land with a short lift so status feedback reads as an event,
+ * not as content that was always there.
+ */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@utility toast-in {
+  animation: toast-in 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/*
+ * Loading skeleton: a soft sweep over muted surfaces. Used for the first
+ * paint (before /api/meta answers) and for lazy view chunks.
+ */
+@keyframes skeleton-sweep {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@utility skeleton {
+  background-image: linear-gradient(
+    100deg,
+    var(--muted) 30%,
+    var(--card) 50%,
+    var(--muted) 70%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-sweep 1.5s ease-in-out infinite;
+  border-color: transparent;
+}
+
+/*
+ * Theme switch crossfade: App adds `.theme-anim` to <html> for a beat
+ * when the palette flips, so surfaces glide instead of snapping. It is
+ * scoped in time (removed after the animation) so hover transitions keep
+ * their snappy default everywhere else.
+ */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease,
+    fill 220ms ease,
+    stroke 220ms ease,
+    box-shadow 220ms ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-rise {
+    animation: none;
+  }
+
+  /* Letter Search skeletons/spinners are decorative here; settle them. */
+  [class*='lp-shimmer'],
+  [class*='ls-pulse'],
+  [class*='skeleton'],
+  [class*='toast-in'] {
+    animation: none;
+  }
+
+  .hover\:-translate-y-0\.5,
+  .hover\:-translate-y-px {
+    transition: none;
+  }
+
+  html.theme-anim,
+  html.theme-anim *,
+  html.theme-anim *::before,
+  html.theme-anim *::after {
+    transition: none !important;
+  }
+
+  .animate-spin,
+  [class*='animate-'] {
+    animation: none !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  /* Default for the sticky offsets in PendingView; the view measures its
+     own toolbar and overwrites this with the live height. */
+  :root {
+    --pt-h: 0px;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  html {
+    color-scheme: light;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
+  }
+
+  html[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.47;
+    /* Apple tracks text slightly tight everywhere; display sizes more so. */
+    letter-spacing: -0.012em;
+    color: var(--foreground);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-synthesis-weight: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+  }
+
+  /* Paragraph copy reads at 17px with relaxed leading; dense chrome does
+     not, so this is opt-in rather than the document default. */
+  .prose-apple {
+    font-size: 17px;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* One visible keyboard-focus language everywhere. */
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--input);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--faint);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  input:disabled,
+  select:disabled,
+  textarea:disabled {
+    background: var(--header-bg);
+    color: var(--muted-old);
+    cursor: not-allowed;
+  }
+
+  /*
+   * Pending sections dropped `overflow-hidden` so the sticky group and
+   * column headers can reach the one main scroll region (an overflow:
+   * *hidden ancestor would silently kill position: sticky). The rounded
+   * corners are re-applied to the painted surfaces by hand: the first
+   * child (band/group header) rounds the top, and the last painted row
+   * of the last section rounds the bottom.
+   */
+  [data-pending-section] {
+    overflow: visible;
+  }
+
+  [data-pending-section] > :first-child {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  [data-pending-section] > div:first-child > div:first-child {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+
+  [data-pending-section] > div:last-child > div:last-child {
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+  }
+
+  [data-pending-section] > div:last-child > div:last-child table tbody tr:last-child {
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+  }
+}
+
+/*
+ * Responsive data tables. The wrapper is a query container; column
+ * `<col>`/header/cell triples carry data-col-priority and drop out in
+ * two steps as the pane narrows, while the remaining shares renormalise
+ * (table-fixed + proportional colgroup — see lib/tableLayout.ts).
+ * Zooming scales rem-based text and percentage shares together, so the
+ * layout reflows instead of scrolling sideways at 150%+.
+ */
+[data-density="compact"] {
+  --row-py: 0.375rem;
+}
+
+.data-table-wrap {
+  container-type: inline-size;
+}
+
+@container (max-width: 900px) {
+  .data-table-wrap [data-col-priority="mid"] {
+    display: none;
+  }
+}
+
+@container (max-width: 640px) {
+  .data-table-wrap [data-col-priority="low"] {
+    display: none;
+  }
+}
+
+/*
+ * Print: the single-page file report is the printable surface. Panels
+ * always print fully expanded and all interactive chrome is hidden by
+ * the print:hidden utilities in the report itself.
+ */
+@media print {
+  .collapsible-body {
+    grid-template-rows: 1fr !important;
+  }
+
+  body {
+    background: #ffffff;
+  }
+}
